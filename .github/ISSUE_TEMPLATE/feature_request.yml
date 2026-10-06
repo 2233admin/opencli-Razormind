@@ -1,27 +1,42 @@
-name: 🚀 Feature Request
-description: 提出新功能建议
+name: Task or enhancement · 任务/改进
+description: Propose one change that can be accepted on its own. 一张票对应一个可独立验收的改动。
 title: "[Feature] "
-labels: ["enhancement"]
-assignees: ''
-
----
-
-## 描述
-
-清晰描述你想要的功能。
-
-## 动机
-
-为什么需要这个功能？解决什么问题？
-
-## 建议的解决方案
-
-你有什么想法或实现思路？
-
-## 替代方案
-
-有没有考虑过其他方案？
-
-## 其他
-
-其他补充信息、截图、参考链接等。
+labels:
+  - enhancement
+  - needs-triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove tokens, cookies, account data, private paths, and proprietary content before submitting.
+        提交前删除 token、cookie、账户数据、私有路径和专有内容。
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal · 目标
+      description: The outcome, and why it matters now (what problem it solves).
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria · 验收标准
+      description: Observable checks that prove the work is done, one per line.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach · 建议的方案
+      description: Ideas for the implementation, and alternatives you considered.
+  - type: textarea
+    id: non-goals
+    attributes:
+      label: Non-goals · 非目标
+  - type: textarea
+    id: context
+    attributes:
+      label: Context · 背景
+      description: Related issues, PRs, OpenSpec changes, ADRs, code paths, screenshots, or links.

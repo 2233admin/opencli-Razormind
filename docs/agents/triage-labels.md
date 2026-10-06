@@ -1,13 +1,38 @@
 # Triage labels
 
-The engineering skills use five canonical triage roles. This repository uses the default label names.
+Every open issue carries exactly one category label and exactly one state label.
+The state labels use the `triage` skill's canonical role names unchanged.
 
-| Canonical role | GitHub label | Meaning |
-| --- | --- | --- |
-| `needs-triage` | `needs-triage` | Maintainer evaluation is required |
-| `needs-info` | `needs-info` | More information is required from the requester |
-| `ready-for-agent` | `ready-for-agent` | Fully specified and ready for an implementation agent |
-| `ready-for-human` | `ready-for-human` | Requires human implementation or external authority |
-| `wontfix` | `wontfix` | Intentionally not planned |
+## Category
 
-All label commands must explicitly target `1012839419a-alt/opencli-Razormind-gjx`.
+| Label | Use |
+|---|---|
+| `bug` | Existing behaviour is broken |
+| `enhancement` | New capability or improvement |
+| `documentation` | Documentation only |
+| `chore` | Dependencies, build, CI, release, cleanup |
+
+`documentation` and `chore` count as the `enhancement` category for the `triage` skill.
+
+## State
+
+| Triage role | Label | Meaning |
+|---|---|---|
+| `needs-triage` | `needs-triage` | A maintainer must evaluate it |
+| `needs-info` | `needs-info` | Waiting on the reporter for details |
+| `ready-for-agent` | `ready-for-agent` | Acceptance criteria complete; an agent can take it |
+| `ready-for-human` | `ready-for-human` | Needs a human decision, credentials, money, or a live host |
+| `wontfix` | `wontfix` | Rejected; applied when closing |
+
+## Modifiers and resolutions
+
+| Label | Use |
+|---|---|
+| `blocked` | Waiting on something external; name the blocker in a comment and keep the state label |
+| `epic` | Parent issue; the work happens in its sub-issues |
+| `duplicate` | Closed in favour of another issue (Gitea; GitHub uses the duplicate close reason) |
+
+## Workflow labels in this repo
+
+- Dependabot (`.github/dependabot.yml`): `dependencies` and its ecosystem labels (`github_actions`, `javascript`, `python`, `rust`) on its PRs.
+- `/wayfinder`: `wayfinder:*`, only while an open map uses them.

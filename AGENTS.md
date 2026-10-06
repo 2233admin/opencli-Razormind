@@ -1,93 +1,100 @@
-# OpenCLI Admin Development Rules
+# opencli-admin
 
-These rules apply only to this repository. They extend the workspace rules in
-`D:\projects\AGENTS.md`.
+Self-hosted operator console and backend for the OpenCLI research and
+intelligence pipeline (Project → Workflow → Run → Records / Evidence → Delivery).
+Published as `2233admin/opencli-Razormind`; the `upstream` remote
+(`xjh1994/opencli-admin`) is the third-party origin of the fork.
 
-## Outcome And Verification
+## Commands
 
-- Start each task by identifying the requested outcome, acceptance criteria,
-  affected scope, and the smallest check that can prove completion.
+Verification gate, mirroring `.github/workflows/ci.yml`; run the parts that cover
+what you changed:
+
+- Quick local gate: `npm run check` (doctor, backend compile, frontend lint and
+  typecheck).
+- Backend: `uv sync --extra dev`, then
+  `uv run pytest tests/unit tests/compat tests/integration -m "not live" --cov=backend --cov-fail-under=0`
+  and `uv run ruff check backend tests`.
+- Frontend (in `frontend/`, pnpm): `pnpm lint`, `pnpm exec tsc --noEmit`,
+  `pnpm check:workflow-regressions`, `pnpm test:workflow-contracts`,
+  `pnpm build`.
+- Browser extension (in `chrome/extension-src/`, npm): `npm run typecheck`,
+  `npm run build`.
+- Migrations: `uv run alembic upgrade head`.
+- Rust (`odp-rs/`): `cargo test --workspace` and
+  `cargo clippy --workspace --all-targets -- -D warnings`.
+
+`pyproject.toml` sets `--cov-fail-under=80`, but CI passes `--cov-fail-under=0`
+because current coverage is below the floor; the floor is meant to ratchet up.
+
+## Layout
+
+- `backend/`: FastAPI service (Python 3.13+, SQLAlchemy, optional Celery/Redis),
+  Alembic migrations, workflow runtime, MCP server.
+- `frontend/`: the only production frontend (Next.js, React, Tailwind, pnpm).
+- `chrome/extension-src/`: browser extension, built with nx at the root.
+- `odp-rs/`: Rust ODP workspace.
+- `tests/`: backend `unit`, `compat` (pinned DataFlow contract), and
+  `integration` suites.
+- `docs/adr/`: architecture decisions; `CONTEXT.md`: domain glossary.
+
+## Conventions
+
 - Keep changes small and reversible. Reuse existing project patterns and
   dependencies before adding abstractions or packages.
-- Prefer deletion, the standard library, native platform features, and already
-  installed dependencies before adding code or dependencies.
 - Never simplify away trust-boundary validation, data-loss protection,
   security controls, or accessibility basics.
-- Do not claim completion without fresh evidence. Prefer targeted tests first,
-  then typecheck, lint, build, integration, or browser smoke checks according to
-  the risk of the change.
-
-## Documentation Hygiene
-
+- Prefer targeted tests first, then typecheck, lint, build, integration, or
+  browser smoke checks according to the risk of the change.
 - Keep the repository root limited to durable product, architecture, testing,
-  and agent-instruction entry points.
-- Track active plans and tasks in GitHub Issues. Record durable architecture
-  decisions in `docs/adr/`; do not add root-level `PLAN_*`, `GOAL*`, `HANDOFF*`,
-  or `AUDIT*` files.
+  and agent-instruction entry points. Do not add root-level `PLAN_*`, `GOAL*`,
+  `HANDOFF*`, or `AUDIT*` files; track plans and tasks in GitHub Issues.
+- Never hardcode model IDs in application code, scripts, or committed runtime
+  configuration; resolve the configured model through the runtime.
 
-## Task-Aware Model Routing
+### Frontend styling (前端样式 — 必读)
 
-Use a Tian Ji horse-racing strategy: match the task to the least expensive model
-and agent lane that can complete it reliably. Do not default every task to the
-strongest model, and do not use multiple agents when coordination costs more than
-the work.
+改 `frontend/src` 下任何 UI 前, 先读 `docs/DESIGN_SYSTEM.md`（锁定版设计系统, 顶部有 30 秒速查表）。
 
-- Repository lookup, symbols, call chains, and pattern discovery: use the fast
-  Explore/Spark lane.
-- Small, explicit, routine implementation: prefer Luna High.
-- Difficult single-module implementation: prefer Luna XHigh.
-- Larger features with several connected components: prefer Terra Medium.
-- Repository-wide changes, migrations, and broad refactors: prefer Terra High.
-- Architecture, planning, ambiguous requirements, difficult debugging, security
-  decisions, and final high-risk review: use Sol High.
-- Test design and regression coverage: use a Test Engineer lane when the test
-  surface is independently substantial.
-- Material changes should receive an independent Verifier or reviewer pass;
-  routine low-risk edits may be verified directly by the implementing agent.
-- Ultra/parallel multi-agent execution is opt-in. Use it only when the task has
-  multiple genuinely independent workstreams with clear ownership and merge
-  boundaries.
+硬规则速记:
+- 背景只用 `bg-ops-black/panel/raised` 三级, 禁手写近黑 hex
+- 灰阶只用 zinc; 交互色只用 primary; 状态色 emerald/amber/red/sky/violet
+- 字号禁 `text-[Npx]` 任意值, 用 `text-2xs`(11px)/`text-3xs`(10px)
+- 圆角: 控件 `rounded-xs`, 面板 `rounded-md`; 阴影用 `shadow-panel/overlay/drag`
+- 缺 ui 原语用 `npx shadcn@latest add <x>` 拉, 禁手搓
 
-Model names above describe routing preferences. Resolve the actual configured
-model through the Codex/OMX runtime; never hardcode model IDs in application code,
-scripts, or committed runtime configuration.
+## Change workflow
 
-## Agent Delegation Contract
+- Forward changes go through OpenSpec under `openspec/changes/`; durable
+  architecture decisions go to `docs/adr/`.
+- Commits use Conventional Commits (`feat(scope): ...`, `fix: ...`,
+  `chore: ...`).
+- Pull requests target `main` on `origin` and use
+  `.github/pull_request_template.md`; link issues with `Closes #N`.
+- Push only to `origin`. Never push to `upstream`.
 
-- The lead agent owns the complete goal, decomposition, integration, risk calls,
-  and final verification.
-- Delegate only bounded work with a clear scope, expected evidence, shared-file
-  constraints, and a return condition.
-- Prefer one specialist per concern: exploration, implementation, testing,
-  debugging, or verification. Do not ask several agents to make overlapping edits.
-- A child agent that discovers unexpected complexity, shared-file conflict, or a
-  materially different problem must report upward instead of silently expanding
-  scope.
-- Escalate the model or re-split the task only when evidence shows the current
-  lane is insufficient.
+## Agent skills
 
-## Asynchronous Work And Notifications
+### Issue tracker
 
-- Run slow tests, builds, browser checks, and other non-interactive commands in a
-  background process or persistent execution session when useful.
-- Register for completion or poll through the available wait/notification
-  mechanism; do not use arbitrary long sleeps and do not require the user to send
-  `continue` for an already authorized task.
-- Treat a completion notification as a new reasoning checkpoint: inspect the
-  result, reconsider assumptions, and choose the next action instead of blindly
-  continuing the previous plan.
-- Keep the user informed with short progress updates when work remains active.
+GitHub Issues on `2233admin/opencli-Razormind` (Primary). The node-kit track
+lives on the secondary Gitea tracker `Curry/opencli-admin`. See `docs/agents/issue-tracker.md`.
 
-## Routing Experiment Log
+### Triage labels
 
-For substantial development tasks, include a compact routing note in the final
-report:
+Workspace standard: one category label plus one state label per open issue. See
+`docs/agents/triage-labels.md`.
 
-- task shape and selected lane;
-- delegated agents and their bounded responsibilities;
-- verification performed;
-- any escalation or rework and why it was needed.
+### Domain docs
 
-Use completed tasks to refine future routing based on delivery time, first-pass
-success, regressions, review findings, and avoidable escalation. Optimize for
-verified delivery and economical model use, not token consumption alone.
+Single-context: root `CONTEXT.md` plus `docs/adr/`. See `docs/agents/domain.md`.
+
+## References
+
+- Splitting work across agents or choosing a model lane: read
+  `docs/agents/agent-routing.md`.
+- Changing visual tokens or UI direction: read `docs/DESIGN_SYSTEM.md` and
+  `DESIGN.md`.
+- Touching system structure or module boundaries: read `ARCHITECTURE.md`.
+- Checking what the product claims to do today: read
+  `docs/usage/product-manual.md` and `docs/usage/product-contract-findings.md`.

@@ -1,20 +1,9 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
-
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+context: |
+  Stack: FastAPI backend (Python 3.13, uv, SQLAlchemy, Alembic) in backend/, Next.js + Tailwind frontend (pnpm) in frontend/, browser extension in chrome/extension-src/, Rust ODP workspace in odp-rs/.
+  Product path: Project -> Workflow -> Run -> Records / Evidence -> Delivery; use CONTEXT.md terms and check docs/adr/ before changing boundaries.
+  Optional runtimes (PostgreSQL, Celery/Redis, Dify/Graphon, Kats, remote Agents) are deployment profiles, never default-install requirements.
+  Safety: dangerous control actions never auto-execute (ADR-0004); agents cannot self-approve (ADR-0014); never weaken trust-boundary validation, auth, or data-loss protection.
+  Frontend UI follows the locked tokens in docs/DESIGN_SYSTEM.md.
+  Verify: npm run check, plus uv run pytest tests/unit tests/compat tests/integration -m "not live" --cov=backend --cov-fail-under=0 and the frontend pnpm checks in .github/workflows/ci.yml.
