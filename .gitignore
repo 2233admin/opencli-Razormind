@@ -93,3 +93,7 @@ odp-rs/target/
 .codex/
 .sentrux/
 artifacts/
+
+# SQLite runtime journals (never commit)
+*.db-shm
+*.db-wal
