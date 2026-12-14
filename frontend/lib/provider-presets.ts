@@ -179,7 +179,7 @@ const ALL_PROVIDER_PRESETS: Array<
     category: 'china',
     provider_type: 'openai',
     base_url: 'https://api.minimaxi.com/v1',
-    default_model: 'MiniMax-M3',
+    default_model: 'DeepSeek-Flash',
     accent: '#F64551',
     icon: '/provider-icons/minimax.svg',
     credentialHint: '使用 sk-cp- 开头的 MiniMax Token Plan 专属 Key；普通开放平台 Key 不属于该套餐。',
